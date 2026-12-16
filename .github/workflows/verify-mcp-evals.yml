@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  hermetic-mcp-evals:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the contribution branch
@@ -35,8 +35,13 @@ jobs:
             exit 1
           fi
 
-      - name: Run hermetic evals with race detector
+      - name: Build all packages
+        run: go build ./...
+
+      - name: Run all tests with race detector
+        run: go test -race -count=1 -timeout=300s ./...
+
+      - name: Run hermetic MCP eval tests explicitly
         env:
           HARNESS9_EVAL_HERMETIC: "1"
         run: go test -race -count=1 -timeout=180s ./internal/evals/...
-
